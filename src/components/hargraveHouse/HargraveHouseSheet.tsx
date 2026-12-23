@@ -104,7 +104,9 @@ function UnlockedRooms() {
           }
 
           const setRoomCheck = (index: number) => {
+            console.log(`checks: ${checks}`)
             if (!checks) return
+            
             const updatedChecks = [...checks]
               updatedChecks[index] = updatedChecks[index] === 1 ? 0 : 1
               updateGameState({
@@ -131,10 +133,19 @@ function UnlockedRooms() {
             )})}
               {onUnlock.checks && (
                 <div className="flex gap-3 w-full justify-center items-start">
-                  {Array.from({ length: onUnlock.checks }).map((_, index) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: order unimportant
-                    <input type="checkbox" key={index} className="text-sm text-theme-text-accent" />
-                  ))}
+                  {Array.from({ length: onUnlock.checks }).map((_, index) =>                 {
+                    const checked = Boolean                    (checks?.[index])
+                  return (
+                    <input
+                      type="checkbox"
+                                          // biome-ignore lint/suspicious/noArrayIndexKey: order unimportant
+                      key={index}
+                      defaultChecked=                      {checked}
+                      className="text-sm text-theme-text-accent"
+                      onClick={() => setRoomCheck(index)}
+                    />
+                  )
+                })}
                 </div>
               )}
               {onUnlock.extraLines && (
