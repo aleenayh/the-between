@@ -131,6 +131,8 @@ function TabContent({ member, troupe }: { member: keyof typeof members, troupe: 
   const dawnNarrationChecked = troupe.members[member].dawnNarration ?? false
   const personalQuarters = troupe.members[member].personalQuarters ?? [{text: "", marked: false}, {text: "", marked: false}]
   const personalQuartersDisabled = troupe.members[member].personalQuartersUnavailable ?? false
+  const nightChecks = troupe.members[member].moves.find((move)=> move.title === "Night Phase")?.checks
+  let checkIndex = 0;
 
   const handleSetDuskFlashback = (member: keyof typeof members) => {
     const newTroupe = troupe.members
@@ -186,7 +188,8 @@ function TabContent({ member, troupe }: { member: keyof typeof members, troupe: 
 
   const handleSetNightMoveCheckbox = (member: keyof typeof members, checkIndex: number) => {
     const newTroupe = troupe.members
-    newTroupe[member] = { ...newTroupe[member], moves: newTroupe[member].moves.map((move) => move.title === "Night Phase" ? { ...move, checks: move.checks?.map((check, index) => index === checkIndex ? check === 1 ? 0 : 1 : check) } : move) }
+    const stateChecks:    number[] = nightChecks ?? Array(10).fill(1)
+    newTroupe[member] = { ...newTroupe[member], moves: newTroupe[member].moves.map((move) => move.title === "Night Phase" ? { ...move, checks: stateChecks.map((check, index) => index === checkIndex ? check === 1 ? 0 : 1 : check) } : move) }
     updateGameState({
       players: gameState.players.map((player) => {
         if (player.id === troupe.playerId) {
@@ -233,8 +236,7 @@ function TabContent({ member, troupe }: { member: keyof typeof members, troupe: 
       </h4>
       <div className="text-left text-sm text-theme-text-primary whitespace-normal ">
         {nightMove.text.map((text, index) => {
-          let checkIndex = 0
-          const { elements, nextAspectIndex } = parseWithCheckboxes(text, Array.from          ({ length: nightMove.checkboxes ?? 7 }), checkIndex, editable, (checkIndex) => handleSetNightMoveCheckbox(member, checkIndex))
+          const { elements, nextAspectIndex } = parseWithCheckboxes(text, nightChecks ?? Array(10).fill(0), checkIndex, editable, (checkIndex) => handleSetNightMoveCheckbox(member, checkIndex))
           checkIndex = nextAspectIndex
           return <p key={`${nightMove.title}-text-${index}`}>{elements}</p>
         })}
