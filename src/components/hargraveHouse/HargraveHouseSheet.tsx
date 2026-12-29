@@ -104,7 +104,6 @@ function UnlockedRooms() {
           }
 
           const setRoomCheck = (index: number) => {
-            console.log(`checks: ${checks}`)
             if (!checks) return
             
             const updatedChecks = [...checks]
